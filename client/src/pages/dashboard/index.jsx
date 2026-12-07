@@ -4,6 +4,7 @@ import {
   Sparkles,
   ArrowRight,
   BookMarked,
+  CalendarDays,
   Search,
   BookOpen,
   Scroll,
@@ -1002,6 +1003,57 @@ function Dashboard() {
             }}
           >
             {t("Browse Library")} <ArrowRight size={16} />
+          </span>
+        </div>
+      </section>
+
+      {/* ─── VACATION HOMEWORK BANNER ─── */}
+      <section className="section" style={{ paddingTop: 12, paddingBottom: 16 }}>
+        <div
+          className="ncert-hero-banner"
+          onClick={() => (window.location.href = "/vacationhomework.html")}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: 16,
+            padding: "28px 32px",
+            borderRadius: 14,
+            background: "linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)",
+            color: "#fff",
+            cursor: "pointer",
+            boxShadow: "0 8px 24px rgba(245, 158, 11, 0.25)",
+            maxWidth: 1000,
+            margin: "0 auto"
+          }}
+        >
+          <CalendarDays size={44} />
+          <div>
+            <h3 style={{ margin: 0, fontSize: 22, color: "#fff", textAlign: "center" }}>
+              {t("Sanskrit Vacation Homework")}
+            </h3>
+            <p style={{ margin: "6px auto 0", opacity: 0.95, fontSize: 14, maxWidth: 600, textAlign: "center" }}>
+              {t(
+                "Class 6–9 Sanskrit vacation homework — download the PDF for every class."
+              )}
+            </p>
+          </div>
+          <span
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              whiteSpace: "nowrap",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              background: "rgba(255, 255, 255, 0.2)",
+              padding: "8px 20px",
+              borderRadius: 50
+            }}
+          >
+            {t("View Homework")} <ArrowRight size={16} />
           </span>
         </div>
       </section>
