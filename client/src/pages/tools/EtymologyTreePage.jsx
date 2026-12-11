@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { supabase } from "../../services/supabase";
 import { toIAST } from "../../services/sanskrit";
 import { useLanguage } from "../../context/LanguageContext";
 const POS_HI = {
@@ -43,17 +42,6 @@ function EtymologyTreePage() {
   const [rows, setRows] = useState([]);
   const [selRoot, setSelRoot] = useState(null);
   const [q, setQ] = useState("");
-  useEffect(() => {
-    let alive = true;
-    supabase.from("dictionary").select("word, root, pos, meanings").not("root", "is", null).limit(2e3).then(({ data }) => {
-      if (!alive || !data) return;
-      setRows(data);
-      if (data.length > 0) setSelRoot(data[0].root);
-    }).catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
   const roots = useMemo(() => {
     const map = /* @__PURE__ */ new Map();
     for (const r of rows) {

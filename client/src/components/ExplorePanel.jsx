@@ -12,7 +12,6 @@ import {
   Sprout,
   Tag,
 } from "lucide-react";
-import { supabase } from "../services/supabase";
 import { toIAST, toDevanagari } from "../services/sanskrit";
 import { speakWithFallback } from "../services/speech";
 import { useLanguage } from "../context/LanguageContext";
@@ -85,33 +84,7 @@ function ExplorePanel({ word, onClose }) {
       let textRefs = [];
       let corpusRefs = [];
 
-      if (import.meta.env?.VITE_SUPABASE_URL) {
-        try {
-          const [dictR, relR, textsR, corpusR] = await Promise.all([
-            supabase.from("dictionary").select("*").or(`word.eq.${w},iast.ilike.${iast2}`).limit(1).maybeSingle(),
-            supabase.from("dictionary").select("word, meanings, pos").ilike("word", `%${w}%`).neq("word", w).limit(6),
-            supabase.from("texts").select("id, title, content").ilike("content", `%${w}%`).limit(3),
-            supabase.from("corpus_texts").select("id, title, content").ilike("content", `%${w}%`).limit(3),
-          ]);
-          if (!alive) return;
-          row = dictR?.data || null;
-          relData = relR?.data || [];
-          textRefs = (textsR?.data || []).slice(0, 3).map((x) => ({
-            id: x.id,
-            title: x.title,
-            snippet: makeSnippet(x.content, w),
-            source: "texts",
-          }));
-          corpusRefs = (corpusR?.data || []).slice(0, 3).map((x) => ({
-            id: x.id,
-            title: x.title,
-            snippet: makeSnippet(x.content, w),
-            source: "corpus",
-          }));
-        } catch {}
-      }
-
-      // Local Monier-Williams fallback
+      // Local Monier-Williams lookup
       if (!row) {
         try {
           const monier = await getMonier();

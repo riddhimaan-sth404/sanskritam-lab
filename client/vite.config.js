@@ -2,10 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 import fs from "node:fs";
-import { handleVacationHomework } from "../lib/vacation-homework.mjs";
+import { handleVacationHomework } from "./lib/vacation-homework.mjs";
 
 // Local implementation of /api/vacation-homework (production runs the
-// Vercel function in api/vacation-homework.mjs — same shared handler).
+// Vercel function in client/api/vacation-homework.mjs — same shared handler).
 const publicDir = path.resolve(process.cwd(), "public");
 
 function vacationHomeworkApi() {

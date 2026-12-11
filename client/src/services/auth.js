@@ -1,12 +1,4 @@
-import { supabase, auth as supabaseAuth, SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase";
 import { userStore } from "./localStore";
-
-const isSupabaseConfigured = Boolean(
-  SUPABASE_URL &&
-  !SUPABASE_URL.includes("placeholder-url") &&
-  SUPABASE_ANON_KEY &&
-  !SUPABASE_ANON_KEY.includes("placeholder-anon-key")
-);
 
 async function hashLocalPassword(email, password) {
   const input = `${email.toLowerCase().trim()}:${password}`;
@@ -37,11 +29,10 @@ function toAuthUser(u) {
   };
 }
 
-// Check local cache for immediate synchronous restore on page load
 const cachedUser = userStore.getSession();
 let state = {
   user: cachedUser ? toAuthUser(cachedUser) : null,
-  isLoading: true,
+  isLoading: false,
   error: null
 };
 
@@ -62,49 +53,11 @@ export function getAuthState() {
   return { ...state };
 }
 
-// Bug #1 Fix: Asynchronously initialize auth state from Supabase session
-async function initSession() {
-  try {
-    const { data, error } = await supabase.auth.getSession();
-    if (!error && data?.session?.user) {
-      const authUser = toAuthUser(data.session.user);
-      state = { user: authUser, isLoading: false, error: null };
-      userStore.setSession(authUser);
-    } else {
-      // Fall back to cached local session if offline
-      const cached = userStore.getSession();
-      state = { user: cached ? toAuthUser(cached) : null, isLoading: false, error: null };
-    }
-  } catch (e) {
-    console.warn("[auth] Failed to retrieve session from Supabase:", e);
-    const cached = userStore.getSession();
-    state = { user: cached ? toAuthUser(cached) : null, isLoading: false, error: null };
-  }
-  notify();
-}
-
-// Kick off session resolution immediately
-void initSession();
-
 export function onAuthChange(cb) {
   subscribers.push(cb);
   cb(getAuthState());
-
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) {
-      const authUser = toAuthUser(session.user);
-      state = { user: authUser, isLoading: false, error: null };
-      userStore.setSession(authUser);
-    } else {
-      state = { user: null, isLoading: false, error: null };
-      userStore.setSession(null);
-    }
-    notify();
-  });
-
   return () => {
     subscribers = subscribers.filter((c) => c !== cb);
-    data?.subscription?.unsubscribe();
   };
 }
 
@@ -119,19 +72,6 @@ export async function signIn(email, password) {
   }
 
   try {
-    if (isSupabaseConfigured) {
-      const { data, error } = await supabaseAuth.signIn(email, password);
-      if (error) throw error;
-      if (!data?.user) {
-        throw new Error("Sign in failed: no user returned");
-      }
-      const authUser = toAuthUser(data.user);
-      state = { user: authUser, isLoading: false, error: null };
-      userStore.setSession(authUser);
-      notify();
-      return authUser;
-    }
-
     const localUser = userStore.getByEmail(email);
     const pwHash = await hashLocalPassword(email, password);
     if (!localUser || !localUser.passwordHash || localUser.passwordHash !== pwHash) {
@@ -170,33 +110,7 @@ export async function signUp(email, password, displayName, opts = {}) {
     throw new Error(msg);
   }
 
-  const meta = {
-    display_name: displayName,
-    account_type: opts.accountType || "learner",
-    school_id: opts.schoolId || null,
-    username: opts.username ? opts.username.toLowerCase().trim() : null
-  };
-
   try {
-    if (isSupabaseConfigured) {
-      const { data, error } = await supabaseAuth.signUp(email, password, meta);
-      if (error) throw error;
-      const user = data?.user ?? null;
-      if (!user) {
-        throw new Error("Account creation failed: no user returned");
-      }
-      const authUser = toAuthUser(user);
-      userStore.save(authUser);
-      if (data?.session) {
-        userStore.setSession(authUser);
-        state = { user: authUser, isLoading: false, error: null };
-      } else {
-        state = { user: null, isLoading: false, error: null };
-      }
-      notify();
-      return { user: authUser, session: data?.session || null };
-    }
-
     const existing = userStore.getByEmail(email);
     if (existing) {
       throw new Error("An account with this email already exists on this device");
@@ -231,26 +145,12 @@ export async function signUp(email, password, displayName, opts = {}) {
 }
 
 export function signOut() {
-  void supabaseAuth.signOut();
   userStore.setSession(null);
   state = { user: null, isLoading: false, error: null };
   notify();
 }
 
 export async function updateAccountMeta(data) {
-  try {
-    const { data: res, error } = await supabaseAuth.updateUser({ data });
-    if (!error && res?.user) {
-      const authUser = toAuthUser(res.user);
-      state = { user: authUser, isLoading: false, error: null };
-      userStore.setSession(authUser);
-      notify();
-      return authUser;
-    }
-  } catch (e) {
-    console.warn("[auth] Remote updateUser failed, updating local:", e);
-  }
-
   const current = state.user || userStore.getSession();
   if (current) {
     const updated = {
@@ -269,7 +169,6 @@ export async function updateAccountMeta(data) {
   return null;
 }
 
-export async function resendConfirmation(email) {
-  const { error } = await supabase.auth.resend({ type: "signup", email });
-  if (error) throw new Error(error.message);
+export async function resendConfirmation() {
+  return;
 }

@@ -11,7 +11,6 @@ import {
   Link2
 } from "lucide-react";
 import { signUp, getAuthState, onAuthChange, updateAccountMeta, resendConfirmation } from "../../services/auth";
-import { supabase } from "../../services/supabase";
 import { schoolsApi } from "../../services/schools";
 import { useLanguage } from "../../context/LanguageContext";
 const PENDING_SCHOOL_KEY = "sanskritlab-pending-school";

@@ -1,49 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TrendingUp, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
-import { supabase } from "../../services/supabase";
-import { getAuthState } from "../../services/auth";
 function AnalyticsPage() {
   const { t } = useLanguage();
-  const [real, setReal] = useState(null);
-  useEffect(() => {
-    let live = true;
-    const user = getAuthState().user;
-    if (!user) return;
-    Promise.all([
-      supabase.from("user_progress").select("streak, xp").eq("user_id", user.id).maybeSingle(),
-      supabase.from("lab_stats").select("stats").eq("user_id", user.id).maybeSingle(),
-      supabase.from("assessment_attempts").select("score, max_score").eq("user_id", user.id),
-      supabase.from("user_stories").select("id", { count: "exact", head: true }).eq("user_id", user.id)
-    ]).then(([progressRes, labRes, attemptsRes, storiesRes]) => {
-      if (!live) return;
-      const progress = progressRes.data;
-      const labMap = labRes.data?.stats;
-      const rows = attemptsRes.data ?? [];
-      const attempts = rows.length;
-      const pct = rows.reduce((s, r) => s + (r.max_score > 0 ? r.score / r.max_score * 100 : 0), 0);
-      const avgScore = attempts > 0 ? Math.round(pct / attempts) : 0;
-      let labAttempts = 0;
-      let labSum = 0;
-      for (const v of Object.values(labMap ?? {})) {
-        labAttempts += v.attempts ?? 0;
-        labSum += (v.score ?? 0) * (v.attempts ?? 0);
-      }
-      const labAvg = labAttempts > 0 ? Math.round(labSum / labAttempts) : 0;
-      setReal({
-        streak: progress?.streak ?? 0,
-        xp: progress?.xp ?? 0,
-        attempts,
-        avgScore,
-        stories: storiesRes.count ?? 0,
-        labAttempts,
-        labAvg
-      });
-    }).catch(() => void 0);
-    return () => {
-      live = false;
-    };
-  }, []);
+  const [real] = useState(null);
   return <div className="page-container">
       <div className="page-header">
         <h2>{t("Analytics Engine")}</h2>

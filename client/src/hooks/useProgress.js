@@ -1,63 +1,10 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { loadProgress, saveProgress, updateProgress, getRecommendedTrack } from "../services/learning";
 import { lessons } from "../data/lessons";
-import { supabase } from "../services/supabase";
-async function authUserId() {
-  const {
-    data: { session }
-  } = await supabase.auth.getSession();
-  return session?.user?.id ?? null;
-}
-async function syncToServer(p) {
-  const userId = await authUserId();
-  if (!userId) return;
-  await supabase.from("user_progress").upsert(
-    {
-      user_id: userId,
-      current_track: p.currentTrack,
-      current_level: p.currentLevel,
-      current_gov_class: p.currentGovClass ?? "class-1-2",
-      completed_lessons: p.completedLessons,
-      quiz_scores: p.quizScores,
-      skill_progress: p.skills ?? {},
-      xp: p.xp,
-      streak: p.streak,
-      updated_at: (/* @__PURE__ */ new Date()).toISOString()
-    },
-    { onConflict: "user_id" }
-  );
-}
-async function loadFromServer() {
-  const userId = await authUserId();
-  if (!userId) return null;
-  const { data } = await supabase.from("user_progress").select("*").eq("user_id", userId).single();
-  if (!data) return null;
-  const local = loadProgress();
-  return {
-    ...local,
-    completedLessons: data.completed_lessons ?? [],
-    quizScores: data.quiz_scores ?? {},
-    currentLevel: data.current_level ?? 0,
-    currentTrack: data.current_track ?? "child",
-    currentGovClass: data.current_gov_class ?? local.currentGovClass ?? "class-1-2",
-    skills: data.skill_progress && Object.keys(data.skill_progress).length > 0 ? data.skill_progress : local.skills,
-    xp: data.xp ?? 0,
-    streak: data.streak ?? 0
-  };
-}
+
+async function syncToServer() {}
 function useProgress() {
   const [progress, setProgress] = useState(loadProgress);
-  useEffect(() => {
-    let alive = true;
-    void loadFromServer().then((server) => {
-      if (!alive || !server) return;
-      setProgress(server);
-      saveProgress(server);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
   const persist = useCallback((p) => {
     saveProgress(p);
     void syncToServer(p);

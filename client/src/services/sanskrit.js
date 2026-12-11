@@ -1,4 +1,3 @@
-import { supabase } from "./supabase";
 import { lessons as localLessons } from "../data/lessons";
 import { books as localBooks } from "../data/books";
 import { SHLOKAS } from "../data/shlokas";
@@ -560,17 +559,7 @@ function dayOfYear(d = /* @__PURE__ */ new Date()) {
 let cachedWordOfDay = null;
 async function wordOfDay() {
   if (cachedWordOfDay) return cachedWordOfDay;
-  try {
-    const { data } = await supabase.from("dictionary").select("word, meanings").order("id").limit(200);
-    if (data && data.length > 0) {
-      const row = data[dayOfYear() % data.length];
-      cachedWordOfDay = { word: row.word, meanings: row.meanings || [], meaningsHi: [], iast: toIAST(row.word) };
-      return cachedWordOfDay;
-    }
-  } catch {
-    /* Supabase unavailable — fall through to local fallback */
-  }
-  // Local fallback: pick a word from the Monier-Williams lexicon loaded into client memory
+  // Pick a word from the Monier-Williams lexicon loaded into client memory
   const mod = await import("../data/monier_core.json");
   const monier = mod.default || mod;
   if (monier && monier.length) {
@@ -805,27 +794,6 @@ async function searchAll(q, limit = 16) {
     }
   } catch (err) {
     console.warn("Local Monier search fallback error:", err);
-  }
-
-  // 7. Optional Supabase remote queries if connected
-  if (import.meta.env?.VITE_SUPABASE_URL) {
-    try {
-      const dictR = await supabase.from("dictionary").select("word, meanings").ilike("word", `%${query}%`).limit(3);
-      if (dictR?.data) {
-        for (const d of dictR.data) {
-          if (!seen.has(d.word)) {
-            seen.add(d.word);
-            results.push({
-              kind: "dictionary",
-              id: d.word,
-              title: d.word,
-              sub: (d.meanings || []).slice(0, 2).join(" · "),
-              extra: toIAST(d.word)
-            });
-          }
-        }
-      }
-    } catch {}
   }
 
   return results.slice(0, limit);

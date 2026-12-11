@@ -154,7 +154,6 @@ function NCERTResearchPage() {
         <h2>{t("NCERT Curriculum Library")}</h2>
         <p className="page-subtitle">
           {t("NCERT Sanskrit textbooks (Classes 6–12) and Vyakaranavithi grammar for CBSE curriculum")}
-          {isConnected && <span style={{ marginLeft: 8, fontSize: 11, opacity: 0.5 }}>· {t("live from Supabase")}</span>}
           {!isConnected && !loading && <span style={{ marginLeft: 8, fontSize: 11, opacity: 0.5, color: "#e67e22" }}>· {t("offline mode")}</span>}
         </p>
       </div>

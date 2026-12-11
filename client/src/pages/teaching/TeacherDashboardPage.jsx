@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useRole } from "../../context/RoleContext";
-import { supabase } from "../../services/supabase";
 import { getAuthState } from "../../services/auth";
 function TeacherDashboardPage() {
   const { t } = useLanguage();
@@ -63,27 +62,6 @@ function TeacherDashboardPage() {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     noticeTimerRef.current = setTimeout(() => setLessonNotice(""), 3000);
   };
-  useEffect(() => {
-    let live2 = true;
-    const user2 = getAuthState().user;
-    if (!user2) return;
-    Promise.all([
-      supabase.from("user_progress").select("streak"),
-      supabase.from("assessment_attempts").select("id")
-    ]).then(([progressRes, attemptsRes]) => {
-      if (!live2) return;
-      const rows = progressRes.data ?? [];
-      const attempts = attemptsRes.data?.length ?? 0;
-      setLiveStats({
-        learners: rows.length,
-        avgStreak: rows.length > 0 ? Math.round(rows.reduce((s, r) => s + (r.streak ?? 0), 0) / rows.length) : 0,
-        attempts
-      });
-    }).catch(() => void 0);
-    return () => {
-      live2 = false;
-    };
-  }, []);
   const liveCard = liveStats && <div className="card" style={{ marginTop: 16 }}>
       <h3 style={{ marginTop: 0, marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
         <BarChart3 size={18} /> <span>{t("Live data")}</span>

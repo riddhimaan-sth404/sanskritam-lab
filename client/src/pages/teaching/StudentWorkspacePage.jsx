@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useRole } from "../../context/RoleContext";
-import { supabase } from "../../services/supabase";
 import { getAuthState } from "../../services/auth";
 function StudentWorkspacePage() {
   const { t } = useLanguage();
@@ -40,32 +39,6 @@ function StudentWorkspacePage() {
   const sampleSection = sampleClass?.sections?.[0];
   const sampleStudent = sampleSection?.students?.[0];
   const classmates = (sampleSection?.students || []).filter((s) => s.id !== sampleStudent?.id);
-  useEffect(() => {
-    let live = true;
-    const authUser = getAuthState().user;
-    if (!authUser) return;
-    Promise.all([
-      supabase.from("user_progress").select("xp, streak, completed_lessons").eq("user_id", authUser.id).maybeSingle(),
-      supabase.from("assessment_attempts").select("score, max_score").eq("user_id", authUser.id),
-      supabase.from("lab_stats").select("stats").eq("user_id", authUser.id).maybeSingle()
-    ]).then(([progressRes, attemptsRes, labRes]) => {
-      if (!live) return;
-      const p = progressRes.data;
-      const attempts = attemptsRes.data ?? [];
-      const labAttempts = Object.values(labRes.data?.stats ?? {}).reduce((s, v) => s + (v?.attempts ?? 0), 0);
-      const avgScore = attempts.length > 0 ? Math.round(attempts.reduce((s, a) => s + (a.max_score ? a.score / a.max_score * 100 : 0), 0) / attempts.length) : 0;
-      setLiveStats({
-        xp: p?.xp ?? 0,
-        streak: p?.streak ?? 0,
-        attempts: attempts.length,
-        avgScore,
-        labAttempts
-      });
-    }).catch(() => void 0);
-    return () => {
-      live = false;
-    };
-  }, []);
   if (isEnrolled && sampleStudent) {
     return <div className="page-container">
       <div className="page-header">

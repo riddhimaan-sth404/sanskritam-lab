@@ -11,7 +11,6 @@ import {
 import { wordOfDay, phraseOfDay, verseOfDay, DAILY_CHALLENGE_QUESTIONS } from "../../services/sanskrit";
 import { speakWithFallback } from "../../services/speech";
 import { useLanguage } from "../../context/LanguageContext";
-import { supabase } from "../../services/supabase";
 import { useRole } from "../../context/RoleContext";
 function DailyPage() {
   const { t, lang } = useLanguage();
@@ -41,9 +40,6 @@ function DailyPage() {
     if (i === questions[idx].correct) {
       const ns = score + 1;
       setScore(ns);
-      if (user?.id) {
-        supabase.rpc("increment_user_score", { uid: user.id, points: 10 }).catch(() => void 0);
-      }
     }
   };
   const next = () => {

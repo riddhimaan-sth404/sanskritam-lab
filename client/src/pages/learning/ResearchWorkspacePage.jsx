@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, Sliders, Search, AlertCircle, Check } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
-import { supabase } from "../../services/supabase";
-import { getAuthState } from "../../services/auth";
 function ResearchWorkspacePage() {
   const { t } = useLanguage();
   const [activeTool, setActiveTool] = useState("collation");
@@ -28,18 +26,6 @@ function ResearchWorkspacePage() {
     if (!notes.trim()) return;
     try {
       localStorage.setItem("sanskritlab_research_notes", notes);
-    } catch {
-    }
-    try {
-      const user = getAuthState().user;
-      if (user) {
-        await supabase.from("annotations").insert({
-          user_id: user.id,
-          text_id: "sample-manuscript-note",
-          layer: "paleography",
-          content: notes
-        });
-      }
     } catch {
     }
     setSavedStatus(true);

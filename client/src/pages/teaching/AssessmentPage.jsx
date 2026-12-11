@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { History, RotateCcw, Check, X, ArrowRight, Trophy } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
-import { supabase } from "../../services/supabase";
-import { getAuthState } from "../../services/auth";
 const sampleQuestions = [
   {
     prompt: "What is the correct form of \u0930\u093E\u092E (Rama) in instrumental singular?",
@@ -55,29 +53,6 @@ function AssessmentPage() {
       setFinished(true);
     }
   };
-  useEffect(() => {
-    const user = getAuthState().user;
-    if (!user) return;
-    let live = true;
-    supabase.from("assessment_attempts").select("id, lesson_id, score, max_score, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10).then(({ data, error }) => {
-      if (live && !error && data && data.length > 0) setAttempts(data);
-    }, () => void 0);
-    return () => {
-      live = false;
-    };
-  }, []);
-  useEffect(() => {
-    if (!finished) return;
-    const user = getAuthState().user;
-    if (!user) return;
-    supabase.from("assessment_attempts").insert({ user_id: user.id, lesson_id: "sample-grammar-quiz", score, max_score: sampleQuestions.length, answers, time_spent_sec: 0 }).then(() => {
-      const u = getAuthState().user;
-      if (!u) return;
-      return supabase.from("assessment_attempts").select("id, lesson_id, score, max_score, created_at").eq("user_id", u.id).order("created_at", { ascending: false }).limit(10).then(({ data, error }) => {
-        if (!error && data && data.length > 0) setAttempts(data);
-      }, () => void 0);
-    }, () => void 0);
-  }, [finished, score, answers]);
   const pastAttempts = attempts.length > 0 && <div className="card" style={{ marginTop: 16 }}>
       <h3 style={{ marginTop: 0, marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
         <History size={18} /> <span>{t("Past attempts")}</span>

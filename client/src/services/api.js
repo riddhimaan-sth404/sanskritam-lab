@@ -1,8 +1,6 @@
 const isHttps = typeof window !== "undefined" && window.location?.protocol === "https:";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || (isHttps ? "" : "http://127.0.0.1:8080");
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://placeholder-url.supabase.co";
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "placeholder-anon-key";
-const TUTOR_API_BASE = `${supabaseUrl}/functions/v1/tutor-g`;
+const TUTOR_API_BASE = `${BACKEND_URL}/api/tutor`;
 async function fetchJson(url, init) {
   if (url.startsWith("/api/") && !BACKEND_URL && isHttps) {
     throw new Error("Rust backend not configured on HTTPS. Using offline fallbacks.");
@@ -112,7 +110,6 @@ const api = {
       `${TUTOR_API_BASE}/chat`,
       {
         method: "POST",
-        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
         body: JSON.stringify({ messages, mode: opts?.mode ?? "tutor" })
       }
     ),
@@ -120,7 +117,6 @@ const api = {
       `${TUTOR_API_BASE}/translate`,
       {
         method: "POST",
-        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
         body: JSON.stringify({ text, source, target })
       }
     )

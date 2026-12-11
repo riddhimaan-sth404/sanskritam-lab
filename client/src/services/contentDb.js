@@ -1,4 +1,3 @@
-import { supabase } from "./supabase";
 import { SENTENCES } from "../data/sentenceBuilder";
 import { CONCEPTS as REAL_CONCEPTS } from "../data/realWorld";
 import { FESTIVALS, RITUS } from "../data/cultureCalendar";
@@ -19,14 +18,8 @@ import { anytimeTestQuestions } from "../data/jeopardyTest";
 import { flashcardDecks, flashcards } from "../data/flashcards";
 import { STORY_THEMES } from "../data/storyGenerator";
 import { readingPassages } from "../data/languageLab";
-async function loadRows(table) {
-  try {
-    const { data, error } = await supabase.from(table).select("*");
-    if (error || !data || data.length === 0) return [];
-    return data;
-  } catch {
-    return [];
-  }
+async function loadRows() {
+  return [];
 }
 async function loadSentences() {
   const rows = await loadRows("sentence_builder_sentences");

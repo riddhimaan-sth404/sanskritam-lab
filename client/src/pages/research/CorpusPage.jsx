@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Search } from "lucide-react";
-import { supabase } from "../../services/supabase";
+import { fetchTexts } from "../../services/data";
 import { useLanguage } from "../../context/LanguageContext";
 import Pdf3DViewer from "../../components/Pdf3DViewer";
 function CorpusPage() {
@@ -23,9 +23,8 @@ function CorpusPage() {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error: error2 } = await supabase.from("texts").select("id,title,title_hi,author,period,language,content,book_id,chapter_number,verse_number").order("id");
+        const data = await fetchTexts();
         if (cancelled) return;
-        if (error2) throw error2;
         setTexts(data ?? []);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
